@@ -1,0 +1,132 @@
+---
+import DisclosurePanel from '../../components/DisclosurePanel.astro';
+import ChaIndexShell from '../../layouts/ChaIndexShell.astro';
+import { siteConfig } from '../../lib/catalog-store.ts';
+
+const pageTitle = `站内即时搜索：查机场、优惠码、专线与客户端教程 · ${siteConfig.site_name}`;
+const pageDescription = `在 ${siteConfig.site_name} 一站搜索 20 家机场服务商、优惠码、8 大选型专题及 24 篇干货客户端与排障教程。`;
+---
+
+<ChaIndexShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/search/"
+  noindex={true}
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '站内检索' }]}
+>
+  <section class="rounded-md border border-[#CBD2E0] bg-white p-6 shadow-xs space-y-4 border-t-2 border-t-[#1155CC]">
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#161D2C] sm:text-3xl">
+      2027 梯子查全站即时检索中心
+    </h1>
+    <p class="text-sm text-[#3D485E]">
+      支持搜索机场名称（如 环球梯、大佬云）、优惠码（如 HQ66）、传输协议（VLESS、Trojan）及客户端或排障关键词。
+    </p>
+
+    <form id="cha-search-form" class="flex flex-wrap items-center gap-2">
+      <label for="cha-search-input" class="sr-only">输入检索词</label>
+      <input
+        id="cha-search-input"
+        type="search"
+        placeholder="输入品牌名、协议、优惠码或客户端名称..."
+        class="min-w-[240px] flex-1 rounded border border-[#CBD2E0] bg-[#EDEFF4] px-3.5 py-2.5 text-sm text-[#161D2C] placeholder-[#5E6B85] focus:border-[#1155CC] focus:bg-white focus:outline-none"
+      />
+      <button
+        type="submit"
+        class="cursor-pointer rounded bg-[#1155CC] px-5 py-2.5 text-sm font-bold text-white whitespace-nowrap hover:bg-[#0C419E]"
+      >
+        立即查验
+      </button>
+    </form>
+
+    <div id="cha-search-status" class="text-xs font-semibold text-[#5E6B85]">
+      输入关键词即可实时匹配全站内容...
+    </div>
+
+    <div id="cha-search-results" class="grid gap-3 md:grid-cols-2"></div>
+  </section>
+
+  <DisclosurePanel />
+
+  <script is:inline>
+    (() => {
+      const form = document.getElementById('cha-search-form');
+      const input = document.getElementById('cha-search-input');
+      const statusEl = document.getElementById('cha-search-status');
+      const resultsEl = document.getElementById('cha-search-results');
+      if (!form || !input || !statusEl || !resultsEl) return;
+
+      let cache = null;
+
+      async function ensureIndex() {
+        if (cache) return cache;
+        const res = await fetch('/search-index.json');
+        cache = await res.json();
+        return cache;
+      }
+
+      function render(items, query) {
+        resultsEl.innerHTML = '';
+        if (!query.trim()) {
+          statusEl.textContent = `共索引 ${items.length} 条记录，请输入关键词开始查验。`;
+          items.slice(0, 8).forEach(appendCard);
+          return;
+        }
+        const tokens = query.trim().toLowerCase().split(/\s+/);
+        const hits = items.filter((item) => {
+          const hay = `${item.title} ${item.subtitle} ${item.keywords}`.toLowerCase();
+          return tokens.every((tk) => hay.includes(tk));
+        });
+        statusEl.textContent = `关键词「${query.trim()}」共匹配 ${hits.length} 条结果`;
+        if (hits.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'col-span-full rounded border border-[#CBD2E0] bg-[#EDEFF4] p-5 text-center text-xs text-[#5E6B85]';
+          empty.textContent = '暂无精确匹配项，请尝试缩短关键词或前往「机场排行」浏览全量列表。';
+          resultsEl.appendChild(empty);
+          return;
+        }
+        hits.slice(0, 24).forEach(appendCard);
+      }
+
+      function appendCard(item) {
+        const card = document.createElement('a');
+        card.href = item.url;
+        card.className = 'block rounded border border-[#CBD2E0] bg-[#EDEFF4]/60 p-4 space-y-1.5 hover:border-[#1155CC] hover:bg-white transition-colors';
+
+        const badge = document.createElement('span');
+        badge.className = 'inline-block rounded bg-[#E9F0FD] px-2 py-0.5 text-[10px] font-bold text-[#1155CC] whitespace-nowrap';
+        badge.textContent = item.typeLabel;
+
+        const title = document.createElement('div');
+        title.className = 'text-sm font-extrabold text-[#161D2C]';
+        title.textContent = item.title;
+
+        const sub = document.createElement('div');
+        sub.className = 'text-xs leading-relaxed text-[#3D485E]';
+        sub.textContent = item.subtitle;
+
+        card.appendChild(badge);
+        card.appendChild(title);
+        card.appendChild(sub);
+        resultsEl.appendChild(card);
+      }
+
+      async function exec(q) {
+        const data = await ensureIndex();
+        render(data, q);
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const initQ = params.get('q') || '';
+      if (initQ) input.value = initQ;
+      exec(initQ);
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        exec(input.value);
+      });
+      input.addEventListener('input', () => {
+        exec(input.value);
+      });
+    })();
+  </script>
+</ChaIndexShell>

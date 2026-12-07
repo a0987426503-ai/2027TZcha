@@ -1,0 +1,69 @@
+---
+import DisclosurePanel from '../../components/DisclosurePanel.astro';
+import ChaIndexShell from '../../layouts/ChaIndexShell.astro';
+import { siteConfig } from '../../lib/catalog-store.ts';
+import { getPortalSummary } from '../../lib/ranking-engine.ts';
+
+const summary = getPortalSummary();
+const pageTitle = `2027 校对与版本更新日志 · ${siteConfig.site_name}`;
+const pageDescription = `记录 ${siteConfig.site_name} 2027 周期资费数据校对、三梯队评价算法更新、24 篇干货教程上线与全站架构演进历程。`;
+
+const entries = [
+  {
+    version: 'v2027.1',
+    tag: '全站核验版',
+    title: `完成 ${summary.totalBrands} 家稳定机场与 ${summary.totalPlans} 档公开套餐 2027 年度核算`,
+    detail: '统一校对各家月付起步、按月重置年付折合月均、整年共享总额包与一次性不限时流量包真实单价，同步上线六维专项排行与 15 组热门 1v1 对比页。',
+  },
+  {
+    version: 'v2027.1-docs',
+    tag: '干货百科',
+    title: '上线 24 篇原创实战攻略、主流客户端配置指南与高频排障手册',
+    detail: '覆盖 Clash Verge Rev、Shadowrocket、sing-box、v2rayN、Stash、Quantumult X、Hiddify 及 FlClash 等全端工具分流技巧及常见故障定位步骤。',
+  },
+  {
+    version: 'v2027.1-ui',
+    tag: '查验架构',
+    title: '启用「浅瓷石膏 × 普鲁士钴蓝」查验索引工作台与左栏树状折叠导览',
+    detail: '精简顶栏直露首页与机场排行核心通道，提供实时条件筛选、配额测算微卡与单一扁平站点地图收录。',
+  },
+];
+---
+
+<ChaIndexShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/changelog/"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '更新日志' }]}
+>
+  <section class="rounded-md border border-[#CBD2E0] bg-white p-6 shadow-xs space-y-4 border-t-2 border-t-[#1155CC]">
+    <span class="inline-block rounded bg-[#E9F0FD] px-2.5 py-0.5 text-xs font-bold text-[#1155CC] whitespace-nowrap">
+      2027 校对档案
+    </span>
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#161D2C] sm:text-3xl">
+      2027 数据校对与平台功能更新记录
+    </h1>
+    <p class="text-sm leading-relaxed text-[#3D485E]">
+      持续跟踪各家服务商周期价格变动、现代协议支持及客户端内核演进，确保全站选型参考始终对齐 2027 年度最新状况。
+    </p>
+  </section>
+
+  <section class="space-y-4">
+    {entries.map((e) => (
+      <article class="rounded-md border border-[#CBD2E0] bg-white p-5 shadow-xs space-y-2 border-l-4 border-l-[#1155CC]">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="rounded bg-[#161D2C] px-2.5 py-0.5 font-mono font-bold text-white whitespace-nowrap">
+            {e.version}
+          </span>
+          <span class="rounded bg-[#E8F5EC] px-2.5 py-0.5 font-bold text-[#137333] whitespace-nowrap">
+            {e.tag}
+          </span>
+        </div>
+        <h2 class="text-base font-extrabold text-[#161D2C]">{e.title}</h2>
+        <p class="text-xs leading-relaxed text-[#3D485E]">{e.detail}</p>
+      </article>
+    ))}
+  </section>
+
+  <DisclosurePanel />
+</ChaIndexShell>

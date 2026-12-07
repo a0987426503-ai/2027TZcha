@@ -1,0 +1,69 @@
+---
+import ArticleContentShell from '../../components/ArticleContentShell.astro';
+import ChaIndexShell from '../../layouts/ChaIndexShell.astro';
+import {
+  combinedGuides,
+  deepGuides,
+  findGuideBySlug,
+  practiceTutorials,
+  siteConfig,
+} from '../../lib/catalog-store.ts';
+import { toApexUrl } from '../../lib/site-origin.ts';
+
+export function getStaticPaths() {
+  return combinedGuides.map((g) => ({
+    params: { slug: g.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const found = findGuideBySlug(slug ?? '');
+if (!found) {
+  throw new Error(`未找到指南文章: ${slug}`);
+}
+
+const doc = found.doc;
+const related = [
+  ...deepGuides.filter((g) => g.slug !== doc.slug).slice(0, 3),
+  ...practiceTutorials.filter((g) => g.slug !== doc.slug).slice(0, 3),
+].map((g) => ({ title: g.title, href: `/guides/${g.slug}/` }));
+
+const anchorLinks = [
+  ...doc.sections.map((s, idx) => ({ id: `art-sec-${idx + 1}`, label: s.heading.slice(0, 14) })),
+  { id: 'art-faq', label: '常见问题 FAQ' },
+];
+
+const articleSchemas = [
+  {
+    '@type': 'Article',
+    headline: doc.title,
+    description: doc.summary,
+    datePublished: doc.updated_at,
+    dateModified: doc.updated_at,
+    author: { '@type': 'Organization', name: siteConfig.site_name },
+    mainEntityOfPage: toApexUrl(`/guides/${doc.slug}/`),
+  },
+];
+---
+
+<ChaIndexShell
+  title={`${doc.title} · ${siteConfig.site_name}`}
+  description={doc.summary}
+  canonicalPath={`/guides/${doc.slug}/`}
+  ogType="article"
+  breadcrumbs={[
+    { label: '首页', href: '/' },
+    { label: '选型指南与实战', href: '/guides/' },
+    { label: doc.category },
+  ]}
+  anchorLinks={anchorLinks}
+  schemas={articleSchemas}
+>
+  <ArticleContentShell
+    article={doc}
+    groupLabel={found.kind === 'deep' ? '选型策略' : '实战指南'}
+    backHref="/guides/"
+    backLabel="返回指南合集"
+    relatedArticles={related}
+  />
+</ChaIndexShell>

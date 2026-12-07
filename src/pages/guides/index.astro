@@ -1,0 +1,97 @@
+---
+import DisclosurePanel from '../../components/DisclosurePanel.astro';
+import ChaIndexShell from '../../layouts/ChaIndexShell.astro';
+import { combinedGuides, deepGuides, practiceTutorials, siteConfig } from '../../lib/catalog-store.ts';
+import { countPureBodyHanzi } from '../../lib/format-utils.ts';
+
+const pageTitle = `2027 机场选型指南与实战教程百科（${combinedGuides.length} 篇纯干货） · ${siteConfig.site_name}`;
+const pageDescription = `汇集 ${combinedGuides.length} 篇 2027 稳定机场推荐方法论、专线技术剖析、协议精讲、AI 分流防风控、4K 影音调优与主备容灾实战教程。`;
+---
+
+<ChaIndexShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/guides/"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '选型指南与实战' }]}
+>
+  <section class="rounded-md border border-[#CBD2E0] bg-white p-6 shadow-xs space-y-4 border-t-2 border-t-[#1155CC]">
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span class="rounded bg-[#1155CC] px-2.5 py-0.5 font-bold text-white whitespace-nowrap">
+        选型与实战百科 ({combinedGuides.length} 篇)
+      </span>
+      <span class="rounded border border-[#B7DFC2] bg-[#E8F5EC] px-2.5 py-0.5 font-bold text-[#137333] whitespace-nowrap">
+        100% 纯干货教程
+      </span>
+    </div>
+
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#161D2C] sm:text-3xl">
+      2027 机场推荐选型指南与实战配置教程合集（共 {combinedGuides.length} 篇）
+    </h1>
+
+    <p class="text-sm leading-relaxed text-[#3D485E]">
+      本频道专注纯粹可复现的选型思路、专线原理与日常排障实操技巧，包含 6 篇深度选型策略与 6 篇实操上路攻略。
+    </p>
+  </section>
+
+  <section class="space-y-4">
+    <h2 class="text-lg font-extrabold text-[#161D2C]">一、核心选型策略与架构解析（6 篇）</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      {deepGuides.map((doc) => (
+        <article class="flex flex-col justify-between rounded-md border border-[#CBD2E0] bg-white p-5 shadow-xs space-y-3 hover:border-[#1155CC] transition-colors">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="rounded bg-[#E9F0FD] px-2 py-0.5 font-bold text-[#1155CC] whitespace-nowrap">
+                {doc.category}
+              </span>
+              <span class="font-mono text-[11px] text-[#5E6B85] whitespace-nowrap">
+                正文约 {countPureBodyHanzi(doc)} 字
+              </span>
+            </div>
+            <h3 class="text-base font-extrabold leading-snug text-[#161D2C]">
+              <a href={`/guides/${doc.slug}/`} class="hover:text-[#1155CC]">{doc.title}</a>
+            </h3>
+            <p class="text-xs leading-relaxed text-[#3D485E]">{doc.summary}</p>
+          </div>
+          <a
+            href={`/guides/${doc.slug}/`}
+            class="inline-flex items-center text-xs font-bold text-[#1155CC] whitespace-nowrap hover:underline"
+          >
+            阅读全文 →
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="space-y-4">
+    <h2 class="text-lg font-extrabold text-[#161D2C]">二、上路实操、实测与双线容灾教程（6 篇）</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      {practiceTutorials.map((doc) => (
+        <article class="flex flex-col justify-between rounded-md border border-[#CBD2E0] bg-white p-5 shadow-xs space-y-3 hover:border-[#137333] transition-colors">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="rounded bg-[#E8F5EC] px-2 py-0.5 font-bold text-[#137333] whitespace-nowrap">
+                {doc.category}
+              </span>
+              <span class="font-mono text-[11px] text-[#5E6B85] whitespace-nowrap">
+                正文约 {countPureBodyHanzi(doc)} 字
+              </span>
+            </div>
+            <h3 class="text-base font-extrabold leading-snug text-[#161D2C]">
+              <a href={`/guides/${doc.slug}/`} class="hover:text-[#137333]">{doc.title}</a>
+            </h3>
+            <p class="text-xs leading-relaxed text-[#3D485E]">{doc.summary}</p>
+          </div>
+          <a
+            href={`/guides/${doc.slug}/`}
+            class="inline-flex items-center text-xs font-bold text-[#137333] whitespace-nowrap hover:underline"
+          >
+            阅读全文 →
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <DisclosurePanel />
+</ChaIndexShell>

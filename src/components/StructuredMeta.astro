@@ -1,0 +1,58 @@
+---
+import { siteConfig } from '../lib/catalog-store.ts';
+import { getPrimaryOrigin, toApexUrl } from '../lib/site-origin.ts';
+import type { CrumbLink, SchemaObject } from '../types/lookup.ts';
+
+interface Props {
+  breadcrumbs?: CrumbLink[];
+  schemas?: SchemaObject[];
+  pageUrl: string;
+}
+
+const { breadcrumbs = [], schemas = [], pageUrl } = Astro.props;
+const origin = getPrimaryOrigin().replace(/\/$/, '');
+
+const orgSchema: SchemaObject = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: siteConfig.site_name,
+  url: `${origin}/`,
+};
+
+const websiteSchema: SchemaObject = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: siteConfig.site_name,
+  url: `${origin}/`,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${origin}/search/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const breadcrumbSchema: SchemaObject | null =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((crumb, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: crumb.label,
+          item: crumb.href ? toApexUrl(crumb.href) : pageUrl,
+        })),
+      }
+    : null;
+
+const allSchemas: SchemaObject[] = [
+  orgSchema,
+  websiteSchema,
+  ...(breadcrumbSchema ? [breadcrumbSchema] : []),
+  ...schemas.map((s) => (s['@context'] ? s : { '@context': 'https://schema.org', ...s })),
+];
+---
+
+{allSchemas.map((item) => (
+  <script type="application/ld+json" set:html={JSON.stringify(item)} />
+))}

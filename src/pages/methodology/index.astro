@@ -1,0 +1,73 @@
+---
+import DisclosurePanel from '../../components/DisclosurePanel.astro';
+import ChaIndexShell from '../../layouts/ChaIndexShell.astro';
+import { siteConfig } from '../../lib/catalog-store.ts';
+import { getPortalSummary } from '../../lib/ranking-engine.ts';
+
+const summary = getPortalSummary();
+const pageTitle = `2027 评测方法论与四维打分口径说明 · ${siteConfig.site_name}`;
+const pageDescription = `公开说明 ${siteConfig.site_name} 的四维量化评分权重（专线底座 34%、现代协议 26%、运营年限 22%、定价透明度 18%）、三梯队划分标准与单 GB 精算原则。`;
+---
+
+<ChaIndexShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/methodology/"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '评测方法论' }]}
+>
+  <section class="rounded-md border border-[#CBD2E0] bg-white p-6 shadow-xs space-y-4 border-t-2 border-t-[#1155CC]">
+    <span class="inline-block rounded bg-[#E9F0FD] px-2.5 py-0.5 text-xs font-bold text-[#1155CC] whitespace-nowrap">
+      公开透明量化标准
+    </span>
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#161D2C] sm:text-3xl">
+      2027 机场推荐评测方法论：四维权重模型、三梯队准则与单价核算口径
+    </h1>
+    <p class="text-sm leading-relaxed text-[#3D485E]">
+      本站拒绝毫无依据的主观跑分与虚构参数。全站涵盖 {summary.totalBrands} 家服务商、{summary.totalPlans} 档公开套餐的得分、单 GB 折算成本及三梯队分布，均在静态构建期由公开算法统一运算生成。
+    </p>
+  </section>
+
+  <section class="grid gap-4 md:grid-cols-2">
+    <div class="rounded-md border border-[#CBD2E0] bg-white p-5 shadow-xs space-y-2 border-t-2 border-t-[#137333]">
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-extrabold text-[#161D2C]">1. 跨境传输底座</span>
+        <span class="font-mono font-bold text-[#137333]">权重 34%</span>
+      </div>
+      <p class="text-xs leading-relaxed text-[#3D485E]">
+        重点考察服务商是否明确部署企业级 IEPL / IPLC 跨境专线或叠加 BGP 多线混合接入，从而规避晚高峰民用国际公网拥堵带来的丢包抖动。
+      </p>
+    </div>
+
+    <div class="rounded-md border border-[#CBD2E0] bg-white p-5 shadow-xs space-y-2 border-t-2 border-t-[#1155CC]">
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-extrabold text-[#161D2C]">2. 现代加密协议兼容</span>
+        <span class="font-mono font-bold text-[#1155CC]">权重 26%</span>
+      </div>
+      <p class="text-xs leading-relaxed text-[#3D485E]">
+        考察是否原生支持 VLESS、Trojan 或 Hysteria2 等现代高效抗干扰协议，同时兼顾 Mihomo 与 sing-box 等主流开源桌面及移动内核的直接导入能力。
+      </p>
+    </div>
+
+    <div class="rounded-md border border-[#CBD2E0] bg-white p-5 shadow-xs space-y-2 border-t-2 border-t-[#9E2A6B]">
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-extrabold text-[#161D2C]">3. 跨周期运维年限</span>
+        <span class="font-mono font-bold text-[#9E2A6B]">权重 22%</span>
+      </div>
+      <p class="text-xs leading-relaxed text-[#3D485E]">
+        依据公开上线运营年份核算连续交付跨度，经历多轮路由波动并持续维护客户端托管模板的老牌团队得分更稳健。
+      </p>
+    </div>
+
+    <div class="rounded-md border border-[#CBD2E0] bg-white p-5 shadow-xs space-y-2 border-t-2 border-t-[#B06000]">
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-extrabold text-[#161D2C]">4. 定价与条款透明度</span>
+        <span class="font-mono font-bold text-[#B06000]">权重 18%</span>
+      </div>
+      <p class="text-xs leading-relaxed text-[#3D485E]">
+        核查入门月付金额、多档位梯度完整性以及是否配备公开优惠码。对于按月重置年付与整年共享总量套餐，一律严格区分核算实际年度可用总容量。
+      </p>
+    </div>
+  </section>
+
+  <DisclosurePanel />
+</ChaIndexShell>

@@ -1,0 +1,64 @@
+---
+import DisclosurePanel from '../../components/DisclosurePanel.astro';
+import ChaIndexShell from '../../layouts/ChaIndexShell.astro';
+import { issueManuals, siteConfig } from '../../lib/catalog-store.ts';
+import { countPureBodyHanzi } from '../../lib/format-utils.ts';
+
+const pageTitle = `2027 机场高频故障排查与自救手册（${issueManuals.length} 篇专题） · ${siteConfig.site_name}`;
+const pageDescription = `集中解决 2027 机场订阅超时、节点为空、晚高峰降速 DNS 污染、终端 CLI 超时、流量异常消耗与 AI 验证弹窗六类高频难题。`;
+---
+
+<ChaIndexShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/issues/"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '高频排障手册' }]}
+>
+  <section class="rounded-md border border-[#CBD2E0] bg-white p-6 shadow-xs space-y-4 border-t-2 border-t-[#9E2A6B]">
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span class="rounded bg-[#9E2A6B] px-2.5 py-0.5 font-bold text-white whitespace-nowrap">
+        排障自救手册 ({issueManuals.length} 篇)
+      </span>
+      <span class="rounded border border-[#B4CCF9] bg-[#E9F0FD] px-2.5 py-0.5 font-bold text-[#1155CC] whitespace-nowrap">
+        按步排查即刻修复
+      </span>
+    </div>
+
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#161D2C] sm:text-3xl">
+      2027 机场与客户端高频排障攻略：从订阅超时到 AI 验证治理（共 {issueManuals.length} 篇）
+    </h1>
+
+    <p class="text-sm leading-relaxed text-[#3D485E]">
+      总结日常用网与研发环境中最棘手的六大常见阻塞问题，帮助您不盲目折腾重装，按序定位本地环回端口、内核版本、解析污染与分流冲突根源。
+    </p>
+  </section>
+
+  <section class="grid gap-4 md:grid-cols-2">
+    {issueManuals.map((doc) => (
+      <article class="flex flex-col justify-between rounded-md border border-[#CBD2E0] bg-white p-5 shadow-xs space-y-3 hover:border-[#9E2A6B] transition-colors">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="rounded bg-[#FBF0F6] px-2 py-0.5 font-bold text-[#9E2A6B] whitespace-nowrap">
+              {doc.category}
+            </span>
+            <span class="font-mono text-[11px] text-[#5E6B85] whitespace-nowrap">
+              正文约 {countPureBodyHanzi(doc)} 字
+            </span>
+          </div>
+          <h2 class="text-base font-extrabold leading-snug text-[#161D2C]">
+            <a href={`/issues/${doc.slug}/`} class="hover:text-[#9E2A6B]">{doc.title}</a>
+          </h2>
+          <p class="text-xs leading-relaxed text-[#3D485E]">{doc.summary}</p>
+        </div>
+        <a
+          href={`/issues/${doc.slug}/`}
+          class="inline-flex items-center text-xs font-bold text-[#9E2A6B] whitespace-nowrap hover:underline"
+        >
+          查看排障攻略 →
+        </a>
+      </article>
+    ))}
+  </section>
+
+  <DisclosurePanel />
+</ChaIndexShell>

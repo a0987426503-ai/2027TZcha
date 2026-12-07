@@ -1,0 +1,72 @@
+---
+import ArticleContentShell from '../../components/ArticleContentShell.astro';
+import ChaIndexShell from '../../layouts/ChaIndexShell.astro';
+import {
+  clientManuals,
+  findClientBySlug,
+  practiceTutorials,
+  siteConfig,
+} from '../../lib/catalog-store.ts';
+import { toApexUrl } from '../../lib/site-origin.ts';
+
+export function getStaticPaths() {
+  return clientManuals.map((c) => ({
+    params: { slug: c.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const doc = findClientBySlug(slug ?? '');
+if (!doc) {
+  throw new Error(`未找到客户端文章: ${slug}`);
+}
+
+const related = [
+  ...clientManuals
+    .filter((c) => c.slug !== doc.slug)
+    .map((c) => ({ title: c.title, href: `/clients/${c.slug}/` })),
+  {
+    title: practiceTutorials[0].title,
+    href: `/guides/${practiceTutorials[0].slug}/`,
+  },
+];
+
+const anchorLinks = [
+  ...doc.sections.map((s, idx) => ({ id: `art-sec-${idx + 1}`, label: s.heading.slice(0, 14) })),
+  { id: 'art-faq', label: '常见问题 FAQ' },
+];
+
+const articleSchemas = [
+  {
+    '@type': 'Article',
+    headline: doc.title,
+    description: doc.summary,
+    datePublished: doc.updated_at,
+    dateModified: doc.updated_at,
+    author: { '@type': 'Organization', name: siteConfig.site_name },
+    mainEntityOfPage: toApexUrl(`/clients/${doc.slug}/`),
+  },
+];
+---
+
+<ChaIndexShell
+  title={`${doc.title} · ${siteConfig.site_name}`}
+  description={doc.summary}
+  canonicalPath={`/clients/${doc.slug}/`}
+  ogType="article"
+  breadcrumbs={[
+    { label: '首页', href: '/' },
+    { label: '客户端适配指南', href: '/clients/' },
+    { label: doc.slug },
+  ]}
+  anchorLinks={anchorLinks}
+  schemas={articleSchemas}
+>
+  <ArticleContentShell
+    article={doc}
+    groupLabel="客户端教程"
+    backHref="/clients/"
+    backLabel="返回客户端合集"
+    relatedArticles={related}
+  />
+</ChaIndexShell>

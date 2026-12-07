@@ -1,0 +1,61 @@
+---
+import { getPortalSummary } from '../lib/ranking-engine.ts';
+
+interface Props {
+  heading?: string;
+  subheading?: string;
+}
+
+const {
+  heading = '方法论与实操步骤已掌握？立即前往站内榜单对照选型',
+  subheading = '前往 2027 机场排行查看六维综合排位，或按三梯队评级、八大场景专题与 1v1 横评快速定位契合方案。',
+} = Astro.props;
+
+const summary = getPortalSummary();
+---
+
+<section
+  aria-label="站内导流与选型直达"
+  class="rounded-md border border-[#CBD2E0] border-l-4 border-l-[#137333] bg-white p-5 sm:p-6 shadow-xs space-y-4"
+>
+  <div class="space-y-1.5">
+    <span class="inline-flex items-center rounded border border-[#B7DFC2] bg-[#E8F5EC] px-2.5 py-0.5 text-[11px] font-extrabold text-[#137333] whitespace-nowrap">
+      站内选型直达
+    </span>
+    <h2 class="text-base font-extrabold text-[#161D2C] sm:text-lg">{heading}</h2>
+    <p class="text-xs leading-relaxed text-[#3D485E]">{subheading}</p>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2.5">
+    <a
+      href="/ranking/"
+      class="inline-flex items-center rounded bg-[#1155CC] px-4 py-2 text-xs font-extrabold text-white whitespace-nowrap transition-colors hover:bg-[#0C419E]"
+    >
+      查看 2027 机场排行 →
+    </a>
+    <a
+      href="/tier-list/"
+      class="inline-flex items-center rounded border border-[#B7DFC2] bg-[#E8F5EC] px-3.5 py-2 text-xs font-bold text-[#137333] whitespace-nowrap transition-colors hover:bg-[#137333] hover:text-white"
+    >
+      三梯队分组总览
+    </a>
+    <a
+      href="/providers/"
+      class="inline-flex items-center rounded border border-[#CBD2E0] bg-[#EDEFF4] px-3.5 py-2 text-xs font-bold text-[#161D2C] whitespace-nowrap transition-colors hover:border-[#1155CC] hover:text-[#1155CC]"
+    >
+      浏览 {summary.totalBrands} 家机场推荐全览
+    </a>
+    <a
+      href="/recommend/"
+      class="inline-flex items-center rounded border border-[#B4CCF9] bg-[#E9F0FD] px-3.5 py-2 text-xs font-bold text-[#1155CC] whitespace-nowrap transition-colors hover:bg-[#1155CC] hover:text-white"
+    >
+      按 8 大场景专题筛选
+    </a>
+    <a
+      href="/compare/"
+      class="inline-flex items-center rounded border border-[#EBC4DA] bg-[#FBF0F6] px-3.5 py-2 text-xs font-bold text-[#9E2A6B] whitespace-nowrap transition-colors hover:bg-[#9E2A6B] hover:text-white"
+    >
+      1v1 横向方案对比
+    </a>
+  </div>
+</section>

@@ -1,0 +1,165 @@
+---
+import type { TechnicalArticle } from '../types/lookup.ts';
+import ConversionBox from './ConversionBox.astro';
+import DisclosurePanel from './DisclosurePanel.astro';
+
+interface Props {
+  article: TechnicalArticle;
+  groupLabel: string;
+  backHref: string;
+  backLabel: string;
+  relatedArticles: { title: string; href: string }[];
+}
+
+const { article, groupLabel, backHref, backLabel, relatedArticles } = Astro.props;
+---
+
+<article class="space-y-6">
+  <!-- 文章抬头卡片 -->
+  <header class="rounded-md border border-[#CBD2E0] bg-white p-6 shadow-xs space-y-4 border-t-2 border-t-[#1155CC]">
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <a
+        href={backHref}
+        class="rounded border border-[#B4CCF9] bg-[#E9F0FD] px-2.5 py-0.5 font-bold text-[#1155CC] whitespace-nowrap hover:bg-[#1155CC] hover:text-white transition-colors"
+      >
+        {groupLabel}
+      </a>
+      <span class="rounded border border-[#CBD2E0] bg-[#EDEFF4] px-2.5 py-0.5 font-semibold text-[#3D485E] whitespace-nowrap">
+        {article.category}
+      </span>
+      <span class="rounded border border-[#B7DFC2] bg-[#E8F5EC] px-2.5 py-0.5 font-mono text-[#137333] whitespace-nowrap">
+        2027 实测教程
+      </span>
+    </div>
+
+    <h1 class="text-2xl font-extrabold leading-snug tracking-tight text-[#161D2C] sm:text-3xl">
+      {article.title}
+    </h1>
+
+    <p class="text-sm leading-relaxed text-[#3D485E]">
+      {article.summary}
+    </p>
+
+    <div class="rounded border border-[#B7DFC2] bg-[#E8F5EC] px-4 py-3 text-xs leading-relaxed text-[#0D5425]">
+      <strong class="mr-1.5 font-extrabold whitespace-nowrap">核心结论:</strong>
+      <span>{article.core_takeaway}</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+      {article.target_keywords.map((kw) => (
+        <span class="rounded border border-[#CBD2E0] bg-[#EDEFF4] px-2.5 py-0.5 text-[11px] font-medium text-[#3D485E] whitespace-nowrap">
+          #{kw}
+        </span>
+      ))}
+    </div>
+  </header>
+
+  <!-- 正文分段 -->
+  <div class="rounded-md border border-[#CBD2E0] bg-white p-6 sm:p-8 shadow-xs cha-prose">
+    {article.sections.map((sec, idx) => (
+      <section id={`art-sec-${idx + 1}`} class="scroll-mt-20">
+        <h2>{sec.heading}</h2>
+        {sec.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+
+        {sec.bullets && sec.bullets.length > 0 && (
+          <ul>
+            {sec.bullets.map((b) => (
+              <li>{b}</li>
+            ))}
+          </ul>
+        )}
+
+        {sec.table && (
+          <div class="my-5 rounded border border-[#CBD2E0] bg-[#EDEFF4] p-4 space-y-2">
+            {sec.table.caption && (
+              <div class="text-xs font-extrabold text-[#161D2C]">{sec.table.caption}</div>
+            )}
+            <div class="cha-table-wrap rounded border border-[#CBD2E0] bg-white">
+              <table class="min-w-[680px] text-left text-xs">
+                <thead class="border-b border-[#CBD2E0] bg-[#E3E7F0] text-[#161D2C]">
+                  <tr>
+                    {sec.table.headers.map((h) => (
+                      <th class="px-3.5 py-2.5 font-bold whitespace-nowrap">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E3E7F0] text-[#3D485E]">
+                  {sec.table.rows.map((row) => (
+                    <tr class="hover:bg-[#EDEFF4]/60">
+                      {row.map((cell, cidx) => (
+                        <td class={`px-3.5 py-2.5 ${cidx === 0 ? 'font-bold text-[#161D2C] whitespace-nowrap' : ''}`}>
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </section>
+    ))}
+  </div>
+
+  <!-- 文章 FAQ -->
+  <section
+    id="art-faq"
+    class="rounded-md border border-[#CBD2E0] bg-white p-6 shadow-xs space-y-4"
+  >
+    <h2 class="text-lg font-extrabold text-[#161D2C]">实操常见问题解答（FAQ）</h2>
+    <div class="grid gap-3 md:grid-cols-1">
+      {article.faq.map((item) => (
+        <div class="rounded border border-[#CBD2E0] bg-[#EDEFF4] p-4 space-y-1.5">
+          <h3 class="text-sm font-bold text-[#161D2C]">{item.q}</h3>
+          <p class="text-xs leading-relaxed text-[#3D485E]">{item.a}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 站内选型导流（ConversionBox） -->
+  <ConversionBox />
+
+  <!-- 站内延伸导流 -->
+  <section class="rounded-md border border-[#CBD2E0] bg-white p-6 shadow-xs space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3E7F0] pb-3">
+      <h2 class="text-base font-extrabold text-[#161D2C]">站内选型与更多指南延伸</h2>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <a
+          href="/ranking/"
+          class="rounded bg-[#1155CC] px-3 py-1 font-bold text-white whitespace-nowrap hover:bg-[#0C419E]"
+        >
+          查看 2027 机场排行
+        </a>
+        <a
+          href="/tier-list/"
+          class="rounded border border-[#B7DFC2] bg-[#E8F5EC] px-3 py-1 font-bold text-[#137333] whitespace-nowrap hover:bg-[#137333] hover:text-white"
+        >
+          三梯队分组总览
+        </a>
+        <a
+          href={backHref}
+          class="rounded border border-[#CBD2E0] bg-[#EDEFF4] px-3 py-1 font-bold text-[#3D485E] whitespace-nowrap hover:border-[#1155CC] hover:text-[#1155CC]"
+        >
+          {backLabel}
+        </a>
+      </div>
+    </div>
+
+    <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      {relatedArticles.map((rel) => (
+        <a
+          href={rel.href}
+          class="rounded border border-[#CBD2E0] bg-[#EDEFF4] px-3.5 py-2.5 text-xs font-semibold text-[#161D2C] transition-colors hover:border-[#1155CC] hover:bg-[#E9F0FD] hover:text-[#1155CC]"
+        >
+          {rel.title}
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <DisclosurePanel />
+</article>

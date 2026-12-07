@@ -1,0 +1,100 @@
+---
+import { siteConfig } from '../lib/catalog-store.ts';
+import { formatUnitGb, formatYuan } from '../lib/format-utils.ts';
+import { championEntry } from '../lib/ranking-engine.ts';
+import AffiliateLink from './AffiliateLink.astro';
+
+const champ = championEntry;
+const p = champ.provider;
+---
+
+<section
+  id="sec-champion"
+  aria-label={siteConfig.ui_meta.champion_heading}
+  class="scroll-mt-20 rounded-md border border-[#B4CCF9] bg-white p-5 sm:p-6 shadow-xs border-l-4 border-l-[#137333]"
+>
+  <div class="grid gap-6 lg:grid-cols-12 lg:items-center">
+    <!-- 左半：#1 综合核验标杆拆解 -->
+    <div class="space-y-3 lg:col-span-7">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded bg-[#137333] px-2.5 py-0.5 font-mono text-xs font-extrabold text-white whitespace-nowrap">
+          #1 综合标杆
+        </span>
+        <span class="rounded border border-[#B7DFC2] bg-[#E8F5EC] px-2.5 py-0.5 text-xs font-bold text-[#137333] whitespace-nowrap">
+          第一梯队领跑 · {p.launched_year} 年稳健运营
+        </span>
+        <span class="rounded border border-[#B4CCF9] bg-[#E9F0FD] px-2.5 py-0.5 font-mono text-xs font-bold text-[#1155CC] whitespace-nowrap">
+          综合分 {champ.scoreTotal}
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-baseline gap-3">
+        <h2 class="text-xl font-extrabold text-[#161D2C] sm:text-2xl whitespace-nowrap">
+          {p.name}（{p.line_type_raw} 跨境专线）
+        </h2>
+        {p.promo_code && (
+          <span class="rounded border border-[#EBC4DA] bg-[#FBF0F6] px-2.5 py-0.5 font-mono text-xs font-bold text-[#9E2A6B] whitespace-nowrap">
+            优惠码: {p.promo_code}
+          </span>
+        )}
+      </div>
+
+      <p class="text-xs leading-relaxed text-[#3D485E] sm:text-sm">
+        {p.highlight_summary}
+      </p>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs text-[#5E6B85]">
+        <span class="rounded bg-[#EDEFF4] px-2.5 py-1 font-semibold text-[#161D2C] whitespace-nowrap">
+          协议: {p.protocols.join(' / ')}
+        </span>
+        <span class="rounded bg-[#EDEFF4] px-2.5 py-1 font-semibold text-[#161D2C] whitespace-nowrap">
+          {champ.lineLabel}
+        </span>
+        <span class="rounded bg-[#EDEFF4] px-2.5 py-1 font-semibold text-[#161D2C] whitespace-nowrap">
+          最低月单价: {formatUnitGb(champ.bestMonthlyUnitCost)}
+        </span>
+      </div>
+    </div>
+
+    <!-- 右半：资费双栏对照与直达按钮 -->
+    <div class="space-y-3 lg:col-span-5">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="rounded border border-[#CBD2E0] bg-[#EDEFF4] p-3.5 space-y-1">
+          <div class="text-[11px] font-semibold text-[#5E6B85] whitespace-nowrap">
+            月付验线起步
+          </div>
+          <div class="font-mono text-lg font-extrabold text-[#161D2C] tabular-nums whitespace-nowrap">
+            {formatYuan(champ.entryMonthlyPrice)} / 120GB
+          </div>
+          <div class="text-[11px] text-[#3D485E] whitespace-nowrap">每月定期重置</div>
+        </div>
+
+        <div class="rounded border border-[#B7DFC2] bg-[#E8F5EC] p-3.5 space-y-1">
+          <div class="text-[11px] font-semibold text-[#137333] whitespace-nowrap">
+            年付长持特惠
+          </div>
+          <div class="font-mono text-lg font-extrabold text-[#137333] tabular-nums whitespace-nowrap">
+            {champ.annualPlan ? `${champ.annualPlan.price} 元 / 年` : '以官网为准'}
+          </div>
+          <div class="text-[11px] text-[#0D5425] whitespace-nowrap">
+            60GB/月 · 折合 {champ.annualMonthlyEquiv?.toFixed(0) ?? '8'} 元/月
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <AffiliateLink
+          href={p.affiliate_url}
+          label={`直达 ${p.name} 官网`}
+          class="flex-1 rounded bg-[#1155CC] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#0C419E] transition-colors"
+        />
+        <a
+          href={`/reviews/${p.slug}/`}
+          class="inline-flex items-center justify-center rounded border border-[#CBD2E0] bg-white px-4 py-2.5 text-xs font-bold text-[#161D2C] whitespace-nowrap hover:border-[#1155CC] hover:text-[#1155CC] transition-colors"
+        >
+          查看深度评测 →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,27 @@
+{
+  "site_id": "tizicha-2027-engine",
+  "site_name": "2027梯子查",
+  "site_tagline": "2027 机场推荐与专线实测检索平台：稳定高速机场排行、三梯队评级核验、单 GB 精算与客户端分流教程",
+  "domain": "2027tizicha.top",
+  "base_url": "https://2027tizicha.top",
+  "language": "zh-CN",
+  "default_year": 2027,
+  "edition_label": "2027 实测查验版",
+  "data_updated_at": "2027-01-01",
+  "shuffle_seed": 202771,
+  "ui_meta": {
+    "nav_home_label": "首页",
+    "nav_ranking_label": "机场排行",
+    "hero_kicker": "2027 机场推荐智查引擎",
+    "champion_heading": "#1 综合首选标杆 · 环球梯",
+    "champion_subheading": "经 2027 公开月付/年付资费、IEPL 企业专线底座与跨年度连续运营表现核验领跑",
+    "disclosure_title": "评测口径与中立披露说明"
+  },
+  "disclosure": {
+    "neutrality_statement": "2027梯子查依据各机场服务商公开披露的周期价格、流量配额、IEPL/IPLC 专线架构、加密协议兼容性及上线年份进行统一核算，客观呈现每家服务商的定位边界。",
+    "affiliate_disclosure": "全站官方直达入口保留合作标识参数，经由站内按钮完成订阅可能为本站带来维护支持，但所有评分权重、三梯队划分与自然名次排序均在构建期独立运算。",
+    "methodology_note": "在售家数、月付门槛中位数、单 GB 折算单价、四维评分与第一/二/三梯队分组均于静态构建阶段依据同一数据源自动生成。",
+    "no_fabrication_policy": "节点实时负载、并发设备上限以及流媒体与 AI 工具解锁情况，请一律以服务商官网控制面板最新说明与本地月付实测体感为准。",
+    "footer_disclaimer": "本站仅提供公开网络传输方案的评测梳理、协议配置教程与选型方法论参考，不直接提供或运营任何跨境网络接入服务。"
+  }
+}

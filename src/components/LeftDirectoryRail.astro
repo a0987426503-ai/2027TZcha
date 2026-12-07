@@ -1,0 +1,316 @@
+---
+import {
+  clientManuals,
+  combinedGuides,
+  deepGuides,
+  issueManuals,
+  practiceTutorials,
+  rawTopics,
+  siteConfig,
+} from '../lib/catalog-store.ts';
+import { getShortTopicLabel } from '../lib/format-utils.ts';
+import { championEntry, getPortalSummary } from '../lib/ranking-engine.ts';
+import type { SectionAnchor } from '../types/lookup.ts';
+import AffiliateLink from './AffiliateLink.astro';
+
+interface Props {
+  currentPath: string;
+  anchorLinks?: SectionAnchor[];
+}
+
+const { currentPath, anchorLinks = [] } = Astro.props;
+const summary = getPortalSummary();
+
+const coreChannels = [
+  { label: siteConfig.ui_meta.nav_home_label, href: '/', tag: '智查首页' },
+  { label: siteConfig.ui_meta.nav_ranking_label, href: '/ranking/', tag: '6维榜' },
+  { label: '机场推荐全览', href: '/providers/', tag: `${summary.totalBrands}家` },
+  { label: '三梯队评级', href: '/tier-list/', tag: '3梯队' },
+  { label: '套餐资费统计', href: '/database/', tag: `${summary.totalPlans}档` },
+  { label: '1v1 同档对比', href: '/compare/', tag: '15组' },
+];
+
+const topicEntries = rawTopics.map((t) => ({
+  label: getShortTopicLabel(t.slug, t.title),
+  href: `/recommend/${t.slug}/`,
+}));
+---
+
+<aside
+  aria-label="左侧可折叠导航索引与快速查验栏"
+  class="cha-rail-scroll hidden lg:flex lg:w-72 lg:shrink-0 lg:flex-col lg:gap-4 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto"
+>
+  <!-- 1. 核心栏目垂直导航树 -->
+  <section class="rounded-md border border-[#CBD2E0] bg-white p-4 shadow-xs space-y-2.5 border-t-2 border-t-[#1155CC]">
+    <div class="flex items-center justify-between border-b border-[#E3E7F0] pb-2">
+      <span class="text-xs font-extrabold text-[#161D2C] whitespace-nowrap">查验核心导航</span>
+      <span class="rounded bg-[#E9F0FD] px-2 py-0.5 font-mono text-[10px] font-bold text-[#1155CC] whitespace-nowrap">
+        {siteConfig.edition_label}
+      </span>
+    </div>
+
+    <nav aria-label="侧栏核心导航" class="space-y-1">
+      {coreChannels.map((item) => {
+        const isRoot = item.href === '/';
+        const active = isRoot ? currentPath === '/' : currentPath.startsWith(item.href);
+        return (
+          <a
+            href={item.href}
+            class={`flex items-center justify-between gap-2 rounded px-3 py-2 text-xs font-bold whitespace-nowrap transition-colors ${
+              active
+                ? 'bg-[#1155CC] text-white'
+                : 'text-[#3D485E] hover:bg-[#EDEFF4] hover:text-[#1155CC]'
+            }`}
+          >
+            <span class="whitespace-nowrap">{item.label}</span>
+            <span
+              class={`rounded px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap ${
+                active ? 'bg-white/20 text-white' : 'bg-[#EDEFF4] text-[#5E6B85]'
+              }`}
+            >
+              {item.tag}
+            </span>
+          </a>
+        );
+      })}
+    </nav>
+  </section>
+
+  <!-- 2. 可折叠分组：8 大选型场景专题 -->
+  <details class="cha-group rounded-md border border-[#CBD2E0] bg-white p-4 shadow-xs" open>
+    <summary class="flex cursor-pointer items-center justify-between gap-2 text-xs font-extrabold text-[#161D2C] whitespace-nowrap select-none">
+      <span class="whitespace-nowrap">8 大场景选型专题</span>
+      <span class="cha-chevron font-mono text-xs text-[#1155CC] transition-transform whitespace-nowrap">
+        ▾
+      </span>
+    </summary>
+    <div class="mt-3 space-y-2 border-t border-[#E3E7F0] pt-3">
+      <a
+        href="/recommend/"
+        class="block rounded border border-[#B4CCF9] bg-[#E9F0FD] px-3 py-1.5 text-center text-xs font-bold text-[#1155CC] whitespace-nowrap hover:bg-[#1155CC] hover:text-white transition-colors"
+      >
+        进入专题总览 →
+      </a>
+      <div class="grid grid-cols-2 gap-1.5">
+        {topicEntries.map((t) => {
+          const active = currentPath.startsWith(t.href);
+          return (
+            <a
+              href={t.href}
+              class={`truncate rounded border px-2 py-1.5 text-center text-[11px] font-semibold whitespace-nowrap transition-colors ${
+                active
+                  ? 'border-[#1155CC] bg-[#1155CC] text-white'
+                  : 'border-[#CBD2E0] bg-[#EDEFF4] text-[#3D485E] hover:border-[#1155CC] hover:text-[#1155CC]'
+              }`}
+              title={t.label}
+            >
+              {t.label}
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </details>
+
+  <!-- 3. 可折叠分组：24 篇干货指南与教程索引 -->
+  <details class="cha-group rounded-md border border-[#CBD2E0] bg-white p-4 shadow-xs" open>
+    <summary class="flex cursor-pointer items-center justify-between gap-2 text-xs font-extrabold text-[#161D2C] whitespace-nowrap select-none">
+      <span class="whitespace-nowrap">24 篇纯干货教程索引</span>
+      <span class="cha-chevron font-mono text-xs text-[#137333] transition-transform whitespace-nowrap">
+        ▾
+      </span>
+    </summary>
+    <div class="mt-3 space-y-2 border-t border-[#E3E7F0] pt-3 text-xs">
+      <div class="grid grid-cols-3 gap-1.5">
+        <a
+          href="/guides/"
+          class="rounded border border-[#CBD2E0] bg-[#EDEFF4] px-2 py-1.5 text-center text-[11px] font-bold text-[#161D2C] whitespace-nowrap hover:border-[#1155CC] hover:text-[#1155CC]"
+        >
+          指南 {combinedGuides.length}篇
+        </a>
+        <a
+          href="/clients/"
+          class="rounded border border-[#CBD2E0] bg-[#EDEFF4] px-2 py-1.5 text-center text-[11px] font-bold text-[#161D2C] whitespace-nowrap hover:border-[#137333] hover:text-[#137333]"
+        >
+          端 {clientManuals.length}篇
+        </a>
+        <a
+          href="/issues/"
+          class="rounded border border-[#CBD2E0] bg-[#EDEFF4] px-2 py-1.5 text-center text-[11px] font-bold text-[#161D2C] whitespace-nowrap hover:border-[#9E2A6B] hover:text-[#9E2A6B]"
+        >
+          排障 {issueManuals.length}篇
+        </a>
+      </div>
+      <div class="space-y-1 pt-1">
+        {deepGuides.slice(0, 2).map((g) => (
+          <a
+            href={`/guides/${g.slug}/`}
+            class="block truncate rounded px-2 py-1 text-[11px] text-[#3D485E] whitespace-nowrap hover:bg-[#EDEFF4] hover:text-[#1155CC]"
+            title={g.title}
+          >
+            · {g.title.replace(/^2027\s*/, '')}
+          </a>
+        ))}
+        {practiceTutorials.slice(0, 2).map((t) => (
+          <a
+            href={`/guides/${t.slug}/`}
+            class="block truncate rounded px-2 py-1 text-[11px] text-[#3D485E] whitespace-nowrap hover:bg-[#EDEFF4] hover:text-[#1155CC]"
+            title={t.title}
+          >
+            · {t.title.replace(/^2027\s*/, '')}
+          </a>
+        ))}
+        {clientManuals.slice(0, 2).map((c) => (
+          <a
+            href={`/clients/${c.slug}/`}
+            class="block truncate rounded px-2 py-1 text-[11px] text-[#3D485E] whitespace-nowrap hover:bg-[#EDEFF4] hover:text-[#137333]"
+            title={c.title}
+          >
+            · {c.title.replace(/^2027\s*/, '')}
+          </a>
+        ))}
+        {issueManuals.slice(0, 2).map((i) => (
+          <a
+            href={`/issues/${i.slug}/`}
+            class="block truncate rounded px-2 py-1 text-[11px] text-[#3D485E] whitespace-nowrap hover:bg-[#EDEFF4] hover:text-[#9E2A6B]"
+            title={i.title}
+          >
+            · {i.title.replace(/^2027\s*/, '')}
+          </a>
+        ))}
+      </div>
+    </div>
+  </details>
+
+  <!-- 4. 本页章节导航（当页面传入 anchorLinks 时显示） -->
+  {anchorLinks.length > 0 && (
+    <section class="rounded-md border border-[#CBD2E0] bg-white p-4 shadow-xs space-y-2">
+      <div class="text-xs font-extrabold text-[#161D2C] whitespace-nowrap">本页快速跳转</div>
+      <nav aria-label="左侧页内锚点" class="space-y-1">
+        {anchorLinks.map((a) => (
+          <a
+            href={`#${a.id}`}
+            class="block truncate rounded px-2.5 py-1 text-[11px] font-medium text-[#3D485E] whitespace-nowrap hover:bg-[#E9F0FD] hover:text-[#1155CC]"
+          >
+            {a.label}
+          </a>
+        ))}
+      </nav>
+    </section>
+  )}
+
+  <!-- 5. 侧栏内置快速配额与预算速查微工具 -->
+  <section
+    id="cha-rail-planner"
+    class="rounded-md border border-[#CBD2E0] bg-white p-4 shadow-xs space-y-3 border-t-2 border-t-[#137333]"
+  >
+    <div class="flex items-center justify-between">
+      <span class="text-xs font-extrabold text-[#161D2C] whitespace-nowrap">配额与周期速查</span>
+      <span class="rounded bg-[#E8F5EC] px-2 py-0.5 text-[10px] font-bold text-[#137333] whitespace-nowrap">
+        实时匹配
+      </span>
+    </div>
+
+    <div class="grid grid-cols-3 gap-1.5">
+      <button
+        type="button"
+        data-plan-mode="trial"
+        class="cha-plan-btn cursor-pointer rounded border border-[#1155CC] bg-[#1155CC] px-2 py-1.5 text-[11px] font-bold text-white whitespace-nowrap"
+      >
+        月付试线
+      </button>
+      <button
+        type="button"
+        data-plan-mode="annual"
+        class="cha-plan-btn cursor-pointer rounded border border-[#CBD2E0] bg-[#EDEFF4] px-2 py-1.5 text-[11px] font-bold text-[#3D485E] whitespace-nowrap"
+      >
+        年付长持
+      </button>
+      <button
+        type="button"
+        data-plan-mode="backup"
+        class="cha-plan-btn cursor-pointer rounded border border-[#CBD2E0] bg-[#EDEFF4] px-2 py-1.5 text-[11px] font-bold text-[#3D485E] whitespace-nowrap"
+      >
+        不限时备
+      </button>
+    </div>
+
+    <div class="rounded border border-[#B4CCF9] bg-[#E9F0FD] p-3 text-xs space-y-1.5">
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-[#0C419E] whitespace-nowrap">推荐起步参考</span>
+        <span id="cha-plan-cost" class="font-mono font-extrabold text-[#1155CC] whitespace-nowrap">
+          9.9 ~ 24 元/月
+        </span>
+      </div>
+      <p id="cha-plan-tip" class="text-[11px] leading-relaxed text-[#3D485E]">
+        建议先以 #1 环球梯 19 元 120GB 月付或极连云 9.9 元轻量档完成本地晚高峰验证。
+      </p>
+      <a
+        id="cha-plan-href"
+        href="/recommend/budget/"
+        class="inline-flex items-center font-bold text-[#1155CC] whitespace-nowrap hover:underline"
+      >
+        直达低门槛月付专题 →
+      </a>
+    </div>
+
+    <AffiliateLink
+      href={championEntry.provider.affiliate_url}
+      label={`直达 #1 ${championEntry.provider.name}官网`}
+      class="w-full rounded bg-[#137333] px-3 py-2 text-xs font-bold text-white hover:bg-[#0D5425] transition-colors"
+    />
+  </section>
+</aside>
+
+<script is:inline>
+  (() => {
+    const planner = document.getElementById('cha-rail-planner');
+    if (!planner) return;
+    const costEl = document.getElementById('cha-plan-cost');
+    const tipEl = document.getElementById('cha-plan-tip');
+    const hrefEl = document.getElementById('cha-plan-href');
+    const btns = planner.querySelectorAll('.cha-plan-btn');
+
+    const map = {
+      trial: {
+        cost: '9.9 ~ 24 元/月',
+        tip: '建议先以 #1 环球梯 19 元 120GB 月付或极连云 9.9 元轻量档完成本地晚高峰验证。',
+        href: '/recommend/budget/',
+        linkText: '直达低门槛月付专题 →',
+      },
+      annual: {
+        cost: '7.42 ~ 10 元/月',
+        tip: '已验证线路稳妥后转月重置年付，环球梯/大佬云/云界线 96 元/年（60GB/月）最稳健。',
+        href: '/recommend/annual/',
+        linkText: '直达年付性价比专题 →',
+      },
+      backup: {
+        cost: '169 ~ 239 元买断',
+        tip: '低频查资料或主备容灾优选梯子云、飞V、灵动云一次性不限时流量包，不过期不焦虑。',
+        href: '/recommend/non-expiring/',
+        linkText: '直达不限时流量包专题 →',
+      },
+    };
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-plan-mode') || 'trial';
+        const info = map[key] || map.trial;
+        btns.forEach((b) => {
+          const active = b.getAttribute('data-plan-mode') === key;
+          b.className = `cha-plan-btn cursor-pointer rounded border px-2 py-1.5 text-[11px] font-bold whitespace-nowrap ${
+            active
+              ? 'border-[#1155CC] bg-[#1155CC] text-white'
+              : 'border-[#CBD2E0] bg-[#EDEFF4] text-[#3D485E]'
+          }`;
+        });
+        if (costEl) costEl.textContent = info.cost;
+        if (tipEl) tipEl.textContent = info.tip;
+        if (hrefEl) {
+          hrefEl.setAttribute('href', info.href);
+          hrefEl.textContent = info.linkText;
+        }
+      });
+    });
+  })();
+</script>
